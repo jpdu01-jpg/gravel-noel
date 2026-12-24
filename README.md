@@ -38,3 +38,7 @@ cd src && python3 build.py
 - Police : Nunito Sans, licence SIL Open Font License 1.1
 - Musique, niveaux et modèles : créés pour ce jeu
 - Le logo BikeXplore appartient au club BikeXplore
+
+## Classement
+
+En fin de niveau, le jeu demande un nom et l'envoie avec le score à un Worker Cloudflare relié à une base D1 (`serveur/worker.js`, liaison `DB`). La base garde le meilleur score par appareil et par niveau : nom choisi, score, date et numéro d'appareil aléatoire. L'adresse du serveur est dans `src/build.py` ; avec une adresse vide, le classement disparaît du jeu.
