@@ -48,10 +48,15 @@ function load(n,view=true){const l=LV[n],D=buildLevel(n);if(sc)sc.traverse(o=>{i
 const key={},inp={x:0,z:0,j:0},bot={on:0,x:0,z:0,j:0};let touch={x:0,z:0,j:0};
 const jumpK=['Space'],isJ=c=>jumpK.includes(c);
 addEventListener('keydown',e=>{if(/^Arrow|^Space$/.test(e.code)&&mode=='play')e.preventDefault();if(e.repeat)return;key[e.code]=1;if(mode=='play'&&isJ(e.code)&&W)W.pl.jb=.13;if(e.code=='Escape'){mode=='play'?pause(1):mode=='pause'&&pause(0)}if(e.key=='m'||e.key=='M')mute()});
-addEventListener('keyup',e=>{key[e.code]=0});addEventListener('blur',()=>{for(const k in key)key[k]=0;if(mode=='play')pause(1)});
-let drag=null;$('v').addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){if(e.clientX<innerWidth*.5&&!touch.id){touch.id=e.pointerId;touch.ox=e.clientX;touch.oy=e.clientY}else if(W){touch.jid=e.pointerId;touch.j=1;W.pl.jb=.13}}else{drag=e.clientX}$('v').setPointerCapture(e.pointerId)});
-$('v').addEventListener('pointermove',e=>{if(e.pointerId===touch.id){const k=46;touch.x=cl((e.clientX-touch.ox)/k,-1,1);touch.z=cl((e.clientY-touch.oy)/k,-1,1)}else if(drag!==null&&W){W.yaw-=(e.clientX-drag)*.006;drag=e.clientX}});
-const pu=e=>{if(e.pointerId===touch.id){touch.id=0;touch.x=touch.z=0}if(e.pointerId===touch.jid){touch.jid=0;touch.j=0}drag=null};$('v').addEventListener('pointerup',pu);$('v').addEventListener('pointercancel',pu);
+addEventListener('keyup',e=>{key[e.code]=0});addEventListener('blur',()=>{for(const k in key)key[k]=0;if(mode=='play'&&!document.body.classList.contains('touch'))pause(1)});
+function stick(){const b=$('js'),on=!!touch.id;b.className=on?'on':'';b.style.left=on?touch.ox-65+'px':'';b.style.top=on?touch.oy-65+'px':'';b.style.bottom=on?'auto':'';const l=Math.max(1,Math.hypot(touch.x,touch.z));$('jk').style.transform='translate('+touch.x/l*40+'px,'+touch.z/l*40+'px)'}
+/* plein écran (Android et ordinateur ; l'iPhone passe par l'écran d'accueil) */
+const fsOK=!!(document.documentElement.requestFullscreen&&document.fullscreenEnabled),isTouch=()=>document.body.classList.contains('touch');
+async function full(v){if(!fsOK)return;try{if(v){if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(isTouch())await screen.orientation.lock('landscape')}else await document.exitFullscreen()}catch(_){}}
+document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'Quitter le plein écran':'Plein écran';for(const i of['fs1','fs2'])$(i).textContent=t;size()});
+let drag=null;$('v').addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){if(e.clientX<innerWidth*.5&&!touch.id){touch.id=e.pointerId;touch.ox=e.clientX;touch.oy=e.clientY}else if(W){touch.jid=e.pointerId;touch.j=1;W.pl.jb=.13}}else{drag=e.clientX}try{$('v').setPointerCapture(e.pointerId)}catch(_){}stick()});
+$('v').addEventListener('pointermove',e=>{if(e.pointerId===touch.id){const k=46;touch.x=cl((e.clientX-touch.ox)/k,-1,1);touch.z=cl((e.clientY-touch.oy)/k,-1,1);stick()}else if(drag!==null&&W){W.yaw-=(e.clientX-drag)*.006;drag=e.clientX}});
+const pu=e=>{if(e.pointerId===touch.id){touch.id=0;touch.x=touch.z=0;stick()}if(e.pointerId===touch.jid){touch.jid=0;touch.j=0}drag=null};$('v').addEventListener('pointerup',pu);$('v').addEventListener('pointercancel',pu);
 /* ----- simulation ----- */
 const GR=26,JV=10.4,PR=.3;
 function platMove(p,dt){let nx=p.bx,ny=p.by;if(p.mv){const v=p.mv[1]*Math.sin(TAU*W.t/p.mv[2]);p.mv[0]=='x'?nx+=v:ny+=v}if(p.t=='crumble'){if(p.tm>0){p.tm+=dt;if(p.tm>.75)p.off+=dt*(4+p.off*3);if(p.tm>3.6){p.tm=0;p.off=0}}ny-=p.off}p.dx=nx-p.x;p.dy=ny-p.y;p.x=nx;p.y=ny}
@@ -112,13 +117,13 @@ let sayT;function say(s){$('say').textContent=s;$('say').className='on';clearTim
 let mode='menu',cur=0,muted=false;
 function show(id){for(const s of['menu','pause','end'])$(s).hidden=s!=id;$('hud').hidden=mode!='play';const b=id&&$(id).querySelector('button.main');if(b)b.focus()}
 function menu(){mode='menu';load(0);W.got=0;Snd.music(null);$('levels').innerHTML='';LV.forEach((l,i)=>{const b=document.createElement('button'),q=save.best[i];b.disabled=i>=save.open;b.innerHTML='<b>'+(i+1)+'. '+l.n+'</b><span>'+(b.disabled?'Termine le niveau '+i:q?q.g+' % des cadeaux, '+fmt(q.t):'À découvrir')+'</span>';b.onclick=()=>start(i);if(i==Math.min(save.open,3)-1)b.className='main';$('levels').append(b)});show('menu')}
-function start(i){Snd.init();Snd.hold(false);cur=i;load(i);mode='play';show(null);document.activeElement.blur();Snd.music(LV[i].mu);say(LV[i].n)}
+function start(i){if(isTouch())full(1);Snd.init();Snd.hold(false);cur=i;load(i);mode='play';show(null);document.activeElement.blur();Snd.music(LV[i].mu);say(LV[i].n)}
 function pause(v){mode=v?'pause':'play';Snd.hold(v);show(v?'pause':null);if(!v){document.activeElement.blur();lastT=0}}
 function mute(){muted=!muted;Snd.mute(muted);$('mute').textContent=muted?'Remettre le son':'Couper le son'}
 function finish(ok){mode='end';const n=Object.keys(W.dogs).length,pc=Math.round(W.got/W.G.length*100);let r=null;if(ok){save.open=Math.max(save.open,Math.min(3,cur+2));const b=save.best[cur];if(!b||pc>b.g||pc==b.g&&W.time<b.t)save.best[cur]={g:pc,t:W.time};if(!bot.on)store()}else Snd.music(null);
  $('eT').textContent=ok?(cur==2?'Joyeux Noël !':'Niveau terminé'):'Plus de vies';$('eS').textContent=ok?(cur==2?'Tous les cadeaux sont en route. Bravo de la part de BikeXplore.':LV[cur].n):'Le père Noël a besoin d’un vin chaud.';
  $('eG').textContent=W.got+' / '+W.G.length;$('eC').textContent=n==2?'Tessie et Eliott':n==1?(W.dogs.T?'Tessie':'Eliott'):'Aucun';$('eM').textContent=fmt(W.time);$('eN').textContent=ok&&cur<2?'Niveau suivant':'Rejouer';$('eN').onclick=()=>start(ok&&cur<2?cur+1:cur);$('eR').hidden=!(ok&&cur<2);show('end')}
 let lastT=0,acc=0;function frame(now){requestAnimationFrame(frame);if(window.__hold)return;const dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;if(!W)return;if(mode=='play'){acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120;if(mode!='play')break}}else if(mode=='menu'){W.t+=dt;W.P.forEach(q=>platMove(q,dt));W.yaw=Math.sin(W.t*.25)*.5}if(mode!='pause')draw(dt)}
-$('pR').onclick=()=>pause(0);$('pS').onclick=()=>{start(cur)};$('pM').onclick=$('eM2').onclick=()=>{Snd.hold(false);menu()};$('eR').onclick=()=>start(cur);$('mute').onclick=mute;$('pb').onclick=()=>mode=='play'&&pause(1);
+$('pR').onclick=()=>pause(0);$('pS').onclick=()=>{start(cur)};$('pM').onclick=$('eM2').onclick=()=>{Snd.hold(false);menu()};$('eR').onclick=()=>start(cur);$('mute').onclick=mute;for(const i of['fs1','fs2']){$(i).hidden=!fsOK;$(i).onclick=()=>full(!document.fullscreenElement)}$('pb').onclick=()=>mode=='play'&&pause(1);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='play')pause(1)});
 (async()=>{await $('logo').decode().catch(()=>0);await document.fonts.load('900 40px NS').catch(()=>0);mkMoon();size();if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');menu();requestAnimationFrame(frame);window.ok=1})();

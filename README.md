@@ -10,8 +10,8 @@ Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangli
 
 | Action | Clavier | Téléphone |
 |---|---|---|
-| Courir | Flèches ou ZQSD | Pouce gauche |
-| Sauter (appui long, saut plus haut) | Espace | Pouce droit |
+| Courir | Flèches ou ZQSD | Joystick à gauche |
+| Sauter (appui long, saut plus haut) | Espace | Touche à droite |
 | Tourner la caméra | Glisser la souris | |
 | Pause | Échap | Bouton Pause |
 | Son | M | Menu Pause |
