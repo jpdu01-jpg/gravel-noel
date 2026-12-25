@@ -1,24 +1,33 @@
 /* Musique et bruitages originaux, synthétisés en direct */
-const Snd=(()=>{let ac,mg,sg,mv=1,timer=0,step=0,next=0,cfg=null,noise;
- const S='c d e f g a b'.split(' '),SE=[0,2,4,5,7,9,11];
- const A='e5 g5 - e5 c6 - g5 -|a5 - g5 e5 - c5 e5 -|f5 a5 - f5 c6 - a5 -|b5 - a5 g5 - d5 g5 -|e5 g5 - c6 e6 - d6 c6|a5 - c6 a5 - e5 - -|f5 - a5 d6 - c6 a5 -|g5 b5 d6 - c6 - - -',
- M='a5 - - c6 - a5 f5 -|b5 - - d6 - b5 g5 -|g5 - b5 - e6 - d6 b5|c6 - a5 - e5 - - -|a5 c6 f6 - e6 - c6 -|b5 d6 g6 - f6 - d6 -|e6 - c6 - g5 a5 b5 -|c6 - - - g5 - - -',
- CA=[0,5,3,4,0,5,1,4],CB=[3,4,2,5,3,4,0,0],mel=[A,A,M,A].join('|').split('|').join(' ').split(' '),ch=[...CA,...CA,...CB,...CA];
- const deg=(d,o,min)=>{const k=((d%7)+7)%7;return 12*(o+1+Math.floor(d/7))+SE[k]-(min&&(k==2||k==5)?1:0)},hz=(m,tr)=>440*2**((m+tr-69)/12);
+const Snd=(()=>{let ac,mg,sg,lead,bass,mv=1,timer=0,step=0,next=0,cfg=null,noise;
+ /* Air original « Gravel Noël » : degrés de la gamme, 8 croches par mesure ; couplet A, pont B, refrain C */
+ const SE=[0,2,4,5,7,9,11],T=(m,c)=>({m:m.replace(/\|/g,' ').trim().split(/\s+/),c}),
+ SA=T('4 - 2 4 - 6 4 -|6 - 4 2 - 4 - -|7 - 5 7 - 9 8 7|5 - - 3 - 5 - -|3 - 1 3 - 5 3 -|6 - 8 6 - 4 3 1|2 - 4 - 7 - 6 4|8 - 6 - 4 - - -',[0,2,5,3,1,4,0,4]),
+ SB=T('5 - - - 7 - - -|6 - - - 8 - - -|9 - - 8 - - 6 -|7 - - - - - 4 5|7 - - - 5 - - -|8 - - - 6 - - -|8 - 7 - 5 - 3 -|6 - 6 - 8 - 8 -',[3,4,2,5,3,4,1,4]),
+ SC=T('7 7 - 9 - 7 5 -|10 - 9 7 - 5 - -|9 - 7 4 - 7 8 9|8 - - 6 - 4 - -|7 7 - 9 - 11 9 -|10 - 12 10 - 9 7 -|8 - 10 8 - 7 5 3|6 - 8 - 11 - - -',[5,3,0,4,5,3,1,4]),
+ FORM=[[SA,1],[SA,2],[SB,0],[SC,3],[SA,2],[SB,0],[SC,3],[SC,3]];
+ const deg=(d,o,min,dom)=>{const k=((d%7)+7)%7;return 12*(o+1+Math.floor(d/7))+SE[k]-(min&&(k==2||k==5||(k==6&&!dom))?1:0)},hz=(m,tr)=>440*2**((m+tr-69)/12);
  function osc(f,t,d,g,type='sine',dst=mg,f2){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(dst);o.start(t);o.stop(t+d+.02)}
  function nz(t,d,g,f,q=1,dst=mg,type='bandpass'){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(a).connect(dst);s.start(t,Math.random()*.5,d+.02)}
- function play(i,t){const{tr,min}=cfg,b=Math.floor(i/8)%32,s=i%8,n=mel[(b*8+s)%mel.length],e=60/cfg.bpm/2,c=ch[b];
-  if(n!='-'){const m=hz(deg(S.indexOf(n[0]),+n[1],min),tr);osc(m,t,.5,.13);osc(m*2,t,.32,.045);osc(m*4,t,.12,.02);if(b>=16)osc(m/2,t,e*1.6,.035,'triangle')}
-  if(s%4==0)osc(hz(deg(c+(s==4?4:0),2,min),tr),t,e*1.8,.2,'triangle');
-  if(s%2==1)[0,2,4].forEach(k=>osc(hz(deg(c+k,4,min),tr),t,.13,.03,'square'));
-  if(s%4==0)osc(130,t,.13,.26,'sine',mg,45);if(s%4==2)nz(t,.11,.1,1900,.7);nz(t,.05,s%2?.035:.075,7800,2.5)}
- function tick(){if(!cfg||!ac)return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;while(next<ac.currentTime+.16){play(step,next);const e=60/cfg.bpm/2;next+=step%2?e*.86:e*1.14;step++}}
+ function play(i,t){const{tr,min}=cfg,b=Math.floor(i/8)%64,s=i%8,[P,v]=FORM[b>>3],q=b%8,n=P.m[q*8+s],e=60/cfg.bpm/2,c=P.c[q],N=(d,o)=>hz(deg(d,o,min,c==4),tr),roll=!v&&q==7;
+  if(n!='-'){let l=1;while(s+l<8&&P.m[q*8+s+l]=='-')l++;const f=N(+n,4),d=Math.min(l,3)*e*.95;
+   if(v)for(const k of[.995,1.005])osc(f*k,t,d,v==3?.075:.055,'sawtooth',lead);else osc(f,t,l*e,.12,'triangle');
+   osc(f*2,t,.45,.06);osc(f*4,t,.16,.022);if(v==3)osc(f*2,t,d,.022,'square',lead)}
+  /* basse à contretemps, accords et arpège */
+  if(s%2)osc(N(c,2),t,e*.9,.2,'sawtooth',bass);else if(!v&&s==0)osc(N(c,2),t,e*7,.16,'triangle');
+  if(v?s==0||s==3||s==6:s==0)for(const k of[0,2,4])osc(N(c+k,3),t,v?.22:e*7,v?.035:.04,v?'square':'triangle');
+  if(v>1)for(const j of[0,1])osc(N(c+[0,2,4,7][(s*2+j)%4],5),t+j*e/2,.09,.018,'square');
+  /* rythme : caisse à chaque temps, claquement, charleston, grelots, roulement avant le refrain */
+  if(s%2==0&&(v||q>3))osc(150,t,.14,.34,'sine',mg,42);if(v&&s%4==2){nz(t,.12,.17,1700,.7);nz(t+.012,.09,.09,2300,.8)}
+  if(v&&s%2)nz(t,.06,.07,8800,1.5);nz(t,.05,s%2?.03:.06,6400,4);if(v>1)nz(t+e/2,.03,.022,7600,3);
+  if(roll)for(const j of s<4?[0]:[0,1])nz(t+j*e/2,.08,.05+s*.014,1500+s*140,.7);if(v==3&&q==0&&s==0)nz(t,.9,.12,6000,.5)}
+ function tick(){if(!cfg||!ac)return;if(next<ac.currentTime-.3)next=ac.currentTime+.05;while(next<ac.currentTime+.16){play(step,next);const e=60/cfg.bpm/2;next+=step%2?e*.97:e*1.03;step++}}
  /* iPhone : sans cela, le mode silencieux coupe le son des jeux web */
  let sil,held=false;function session(){try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(_){}
   if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))return;
   if(!sil){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));sil.loop=true}sil.play().catch(()=>0)}
  for(const e of['touchend','pointerup','click','keydown'])addEventListener(e,()=>{if(ac&&!held&&ac.state!='running')ac.resume().catch(()=>0)},true);
- return{state:()=>ac&&ac.state,init(){session();held=false;if(ac){ac.resume();return}ac=new(window.AudioContext||window.webkitAudioContext)();const cp=ac.createDynamicsCompressor();cp.connect(ac.destination);mg=ac.createGain();sg=ac.createGain();mg.gain.value=.55*mv;sg.gain.value=.8*mv;mg.connect(cp);sg.connect(cp);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;timer=setInterval(tick,40)},
+ return{state:()=>ac&&ac.state,init(){session();held=false;if(ac){ac.resume();return}ac=new(window.AudioContext||window.webkitAudioContext)();const cp=ac.createDynamicsCompressor();cp.connect(ac.destination);mg=ac.createGain();sg=ac.createGain();mg.gain.value=.55*mv;sg.gain.value=.8*mv;mg.connect(cp);const lp=(f,q)=>{const n=ac.createBiquadFilter();n.type='lowpass';n.frequency.value=f;n.Q.value=q;n.connect(mg);return n};lead=lp(3600,1.2);bass=lp(620,3);sg.connect(cp);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;timer=setInterval(tick,40)},
  music(c){cfg=c;step=0;if(ac)next=ac.currentTime+.1},hold(v){held=!!v;if(sil)v?sil.pause():sil.play().catch(()=>0);if(ac)v?ac.suspend():ac.resume()},mute(v){mv=v?0:1;if(ac){mg.gain.value=.55*mv;sg.gain.value=.8*mv}},
  fx(k,v=0){if(!ac)return;const t=ac.currentTime+.005,o=(...a)=>osc(a[0],t+(a[5]||0),a[1],a[2],a[3],sg,a[4]);
   if(k=='jump')o(300,.2,.13,'triangle',720);if(k=='bounce')o(180,.35,.22,'triangle',980);if(k=='land')nz(t,.08,.14,500,.8,sg);

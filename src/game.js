@@ -1,9 +1,9 @@
 const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const LV=[{n:'La forêt enneigée',top:0x1c2130,mid:0x8a4527,bot:0xf6a566,fog:0xc98a6a,sun:0xffd9b8,amb:0xbfc6dc,mu:{bpm:132,tr:0,min:0},par:120},
-{n:'Le col glacé',top:0x2f4f78,mid:0x86aeca,bot:0xf4e3d6,fog:0xb9cdda,sun:0xfff2df,amb:0xcfdcf0,mu:{bpm:142,tr:2,min:0},par:150},
+const LV=[{n:'La forêt enneigée',top:0x1c2130,mid:0x8a4527,bot:0xf6a566,fog:0xc98a6a,sun:0xffd9b8,amb:0xbfc6dc,mu:{bpm:138,tr:0,min:0},par:120},
+{n:'Le col glacé',top:0x2f4f78,mid:0x86aeca,bot:0xf4e3d6,fog:0xb9cdda,sun:0xfff2df,amb:0xcfdcf0,mu:{bpm:144,tr:2,min:0},par:150},
 {n:'La nuit des sangliers',top:0x0b0e16,mid:0x1f2a44,bot:0x54406a,fog:0x2c3148,sun:0xcfd8ff,amb:0x8c97c4,mu:{bpm:152,tr:-3,min:1},par:180,night:1,mt:0x3a4468},
-{n:'L’aurore sur l’étang',top:0x06121f,mid:0x14605a,bot:0x7fdcb0,fog:0x2c665f,sun:0xd6fff0,amb:0x8fc4c0,mu:{bpm:146,tr:5,min:0},par:200,night:1,mt:0x23524f},
-{n:'Le sommet du père Noël',top:0x33295c,mid:0xb95775,bot:0xffd59c,fog:0xd39a9b,sun:0xffe2c4,amb:0xd9c6dc,mu:{bpm:160,tr:-1,min:1},par:240,mt:0xe6c3c4},
+{n:'L’aurore sur l’étang',top:0x06121f,mid:0x14605a,bot:0x7fdcb0,fog:0x2c665f,sun:0xd6fff0,amb:0x8fc4c0,mu:{bpm:148,tr:5,min:0},par:200,night:1,mt:0x23524f},
+{n:'Le sommet du père Noël',top:0x33295c,mid:0xb95775,bot:0xffd59c,fog:0xd39a9b,sun:0xffe2c4,amb:0xd9c6dc,mu:{bpm:156,tr:-1,min:1},par:240,mt:0xe6c3c4},
 {n:'La montagne des loups',top:0x0a0d24,mid:0x2b2d63,bot:0x8a7fb8,fog:0x3b3d6b,sun:0xdfe2ff,amb:0x9aa0d8,mu:{bpm:164,tr:-5,min:1},par:240,night:1,mt:0x474a80}];
 let save={open:1,best:{}};try{save=Object.assign(save,JSON.parse(localStorage.getItem('gravelnoel')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('gravelnoel',JSON.stringify(save))}catch(e){}};
