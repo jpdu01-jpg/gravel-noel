@@ -3,7 +3,8 @@ const LV=[{n:'La forêt enneigée',top:0x1c2130,mid:0x8a4527,bot:0xf6a566,fog:0x
 {n:'Le col glacé',top:0x2f4f78,mid:0x86aeca,bot:0xf4e3d6,fog:0xb9cdda,sun:0xfff2df,amb:0xcfdcf0,mu:{bpm:142,tr:2,min:0},par:150},
 {n:'La nuit des sangliers',top:0x0b0e16,mid:0x1f2a44,bot:0x54406a,fog:0x2c3148,sun:0xcfd8ff,amb:0x8c97c4,mu:{bpm:152,tr:-3,min:1},par:180,night:1,mt:0x3a4468},
 {n:'L’aurore sur l’étang',top:0x06121f,mid:0x14605a,bot:0x7fdcb0,fog:0x2c665f,sun:0xd6fff0,amb:0x8fc4c0,mu:{bpm:146,tr:5,min:0},par:200,night:1,mt:0x23524f},
-{n:'Le sommet du père Noël',top:0x33295c,mid:0xb95775,bot:0xffd59c,fog:0xd39a9b,sun:0xffe2c4,amb:0xd9c6dc,mu:{bpm:160,tr:-1,min:1},par:240,mt:0xe6c3c4}];
+{n:'Le sommet du père Noël',top:0x33295c,mid:0xb95775,bot:0xffd59c,fog:0xd39a9b,sun:0xffe2c4,amb:0xd9c6dc,mu:{bpm:160,tr:-1,min:1},par:240,mt:0xe6c3c4},
+{n:'La montagne des loups',top:0x0a0d24,mid:0x2b2d63,bot:0x8a7fb8,fog:0x3b3d6b,sun:0xdfe2ff,amb:0x9aa0d8,mu:{bpm:164,tr:-5,min:1},par:240,night:1,mt:0x474a80}];
 let save={open:1,best:{}};try{save=Object.assign(save,JSON.parse(localStorage.getItem('gravelnoel')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('gravelnoel',JSON.stringify(save))}catch(e){}};
 /* ----- rendu ----- */
@@ -36,6 +37,7 @@ function load(n,view=true){const l=LV[n],D=buildLevel(n);if(sc)sc.traverse(o=>{i
   if(!p.mv&&p.t=='snow'&&p.w>=5&&p.i)for(const s of[-1,1])if(rnd(p.i*3+s)>.35){const m=vmesh(geos.tree);const q=.55+rnd(p.i+s*7)*.3;m.scale.setScalar(q);m.position.set(s*(p.w/2-.45),-.05,(rnd(p.i*5+s)-.5)*(p.d-1.4));p.g.add(m)}});
  D.G=D.G.map((q,i)=>{const m=vmesh(geos.gift[i%4]);m.position.set(q[0],q[1],q[2]);sc.add(m);return{x:q[0],y:q[1],z:q[2],p:q[3],m,i}});
  D.E.forEach(e=>{e.m=mkBoar();sc.add(e.m);e.dir=1;e.pos=0;e.dead=0;e.x=e.p.x+(e.ax=='x'?0:e.off);e.z=e.p.z+(e.ax=='x'?e.off:0);e.y=e.p.y});
+ D.L.forEach(e=>{e.m=mkWolf();sc.add(e.m);wolfHome(e)});
  D.B.forEach(b=>{const s=vmesh(geos.snowman),r=G();s.position.set(b.x-b.s*(b.w/2+3.2),b.y-.6,b.z);s.rotation.y=b.s*Math.PI/2;b.g=s;sc.add(s);r.add(new THREE.Mesh(slab(2.4,2.4,.9,.8,.15),PM.snow[0]));r.position.set(s.position.x,b.y-.58,b.z);sc.add(r);b.m=new THREE.Mesh(SG,mat(0xffffff));b.m.scale.setScalar(.55);b.m.castShadow=true;sc.add(b.m)});
  D.D.forEach(d=>{d.m=mkDog(d.k);d.m.position.set(d.x,d.y,d.z);sc.add(d.m);d.f=0});
  D.K=D.K.map(k=>{const m=mkBike();m.position.set(k[0],k[1]+.35,k[2]);m.scale.setScalar(1.15);sc.add(m);return{x:k[0],y:k[1],z:k[2],m,cd:0}});
@@ -66,7 +68,22 @@ function platMove(p,dt){let nx=p.bx,ny=p.by;if(p.mv){const v=p.mv[1]*Math.sin(TA
 const over=(p,x,z,r=PR)=>Math.abs(x-p.x)<p.w/2+r-.12&&Math.abs(z-p.z)<p.d/2+r-.12;
 function pop(x,y,z,c,n=10,v=3){for(let i=0;i<n;i++){const q=burst.q[burst.n],a=Math.random()*TAU;Object.assign(q,{l:.7,x,y,z,a:Math.cos(a)*v*Math.random(),b:v*(.4+Math.random()),c:Math.sin(a)*v*Math.random()});burst.setColorAt(burst.n,new THREE.Color(c));burst.n=(burst.n+1)%90}burst.instanceColor.needsUpdate=true}
 function hurt(fall){const p=W.pl;if(!fall&&p.inv>0||W.st!='play')return;if(bot.god&&!fall)return;W.lives--;W.deaths=(W.deaths||0)+1;Snd.fx('hit');hud();W.st='down';W.end=fall?.7:1;if(!fall){p.vy=7;p.vx*=-.6;p.vz=4;p.g=null}}
-function respawn(){if(W.lives<=0){W.st='over';Snd.fx('over');return finish(false)}const c=W.cp;Object.assign(W.pl,{x:c.x,y:c.y+.6,z:c.z,vx:0,vy:0,vz:0,g:null,inv:2,bike:0,face:Math.PI});W.P.forEach(p=>{if(p.t=='crumble'){p.tm=0;p.off=0}});W.st='play'}
+function respawn(){if(W.lives<=0){W.st='over';Snd.fx('over');return finish(false)}const c=W.cp;Object.assign(W.pl,{x:c.x,y:c.y+.6,z:c.z,vx:0,vy:0,vz:0,g:null,inv:2,bike:0,face:Math.PI});W.P.forEach(p=>{if(p.t=='crumble'){p.tm=0;p.off=0}});W.L.forEach(e=>{if(!e.dead)wolfHome(e)});W.st='play'}
+/* ----- loups : ils attendent, puis poursuivent le père Noël de plateforme en plateforme dans leur zone ----- */
+function wolfHome(e){Object.assign(e,{x:e.hx,y:e.hy,z:e.hz,vx:0,vy:0,vz:0,g:e.p,run:0,dead:0,face:e.front?0:Math.PI,cd:0})}
+function wolves(dt){const p=W.pl;for(const e of W.L){if(e.dead){e.dead+=dt;continue}
+  const dx=p.x-e.x,dz=p.z-e.z,D=Math.hypot(dx,dz),here=p.g&&p.g.wz==e.wz;
+  if(!e.run){if(W.st=='play'&&here&&(e.front?dz<14.5:dz<-1.6)){e.run=1;e.cd=.35;Snd.fx('howl');if(!W.wolf){W.wolf=1;say('Les loups ! Cours !')}}else continue}
+  if(e.cd>0){e.cd-=dt;continue}
+  if(e.g){const q=e.g,ax=q.w/2-.35,az=q.d/2-.35,v=W.st!='play'?0:D>12?9:D>5?7.6:6.5,k=1-Math.exp(-(q.t=='ice'?3.5:7)*dt);e.y=q.y;
+   let tx=D>.1?dx/D:0,tz=D>.1?dz/D:0;for(const f of W.L)if(f!=e&&!f.dead){const a=e.x-f.x,b=e.z-f.z,r=Math.hypot(a,b);if(r<1.1){tx+=(r>.01?a/r:.5)*.9;tz+=(r>.01?b/r:0)*.3}}
+   e.vx+=(tx*v-e.vx)*k;e.vz+=(tz*v-e.vz)*k;let nx=e.x+e.vx*dt,nz=e.z+e.vz*dt;const out=nz<q.z-az||nz>q.z+az;
+   if(out&&W.st=='play'){let best=null,bd=1e9;for(const r of W.P){if(r==q||r.wz!=e.wz||(r.z-q.z)*dz<=0)continue;const x=cl(e.x+(p.x-e.x)*.3,r.x-r.w/2+.6,r.x+r.w/2-.6),z=cl(e.z,r.z-r.d/2+.8,r.z+r.d/2-.8),s=Math.hypot(x-e.x,z-e.z);if(s<6.5&&s<bd){bd=s;best={x,z,r}}}
+    if(best){const vy=9.4,t=(vy+Math.sqrt(Math.max(0,vy*vy-52*(best.r.y-e.y))))/26;e.vy=vy;e.vx=(best.x-e.x)/t;e.vz=(best.z-e.z)/t;e.g=null;e.to=best.r;continue}}
+   e.x=cl(nx,q.x-ax,q.x+ax);e.z=cl(nz,q.z-az,q.z+az);if(e.x!=nx)e.vx=0;if(e.z!=nz)e.vz=0}
+  else{e.vy-=GR*dt;e.x+=e.vx*dt;e.z+=e.vz*dt;e.y+=e.vy*dt;if(e.vy<0&&e.y<=e.to.y){e.y=e.to.y;e.g=e.to;e.vy=0}}
+  const s=Math.hypot(e.vx,e.vz);if(s>.5)e.face+=Math.atan2(Math.sin(Math.atan2(e.vx,e.vz)-e.face),Math.cos(Math.atan2(e.vx,e.vz)-e.face))*(1-Math.exp(-12*dt));
+  const h=p.y-e.y;if(W.st=='play'&&Math.hypot(p.x-e.x,p.z-e.z)<.85&&h<1.15&&h>-.9){if(p.vy<0&&h>.3){e.dead=.001;p.vy=key.Space||touch.j||pad.j||bot.j?11:7.5;p.sq=-.3;Snd.fx('stomp');pop(e.x,e.y+.7,e.z,0x6B7486,14,4)}else hurt()}}}
 function step(dt){const p=W.pl;W.t+=dt;W.P.forEach(q=>platMove(q,dt));if(W.st=='win'){W.end-=dt}else if(W.st=='play')W.time+=dt;
  let ix=0,iz=0,jh=0;if(W.st=='play'){if(bot.on){ix=bot.x;iz=bot.z;jh=bot.j}else{ix=(key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+touch.x+pad.x;iz=(key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)+touch.z+pad.z;jh=key.Space||touch.j||pad.j;const c=Math.cos(W.yaw),s=Math.sin(W.yaw);[ix,iz]=[ix*c+iz*s,iz*c-ix*s]}}
  const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}const sp=p.bike>0?11:7,ac=p.g?(p.g.t=='ice'?2.1:13):6.5,k=1-Math.exp(-ac*dt);
@@ -87,6 +104,7 @@ function step(dt){const p=W.pl;W.t+=dt;W.P.forEach(q=>platMove(q,dt));if(W.st=='
   if(near(W.fin.x,W.fin.y+.7,W.fin.z,2)){W.st='win';W.end=2.6;Snd.music(null);Snd.fx('win');for(let i=0;i<5;i++)pop(p.x+(i-2),p.y+2,p.z,[0xF26A1B,0xFFC46B,0xF6F4EF][i%3],14,6)}
   if(p.y<Math.min(W.cp.y,p.gy??0)-13)hurt(true);if(p.g)p.gy=p.y}
  for(const e of W.E){if(e.dead){e.dead+=dt;continue}const v=e.sp*dt;e.pos+=e.dir*v;if(Math.abs(e.pos)>e.a){e.pos=Math.sign(e.pos)*e.a;e.dir*=-1}e.x=e.p.x+(e.ax=='x'?e.pos:e.off);e.z=e.p.z+(e.ax=='x'?e.off:e.pos);e.y=e.p.y;const dx=Math.abs(p.x-e.x),dz=Math.abs(p.z-e.z),h=p.y-e.y,lx=e.ax=='x'?.95:.65,lz=e.ax=='x'?.65:.95;if(W.st=='play'&&dx<lx&&dz<lz&&h<1.05&&h>-.9){if(p.vy<0&&h>.35){e.dead=.001;p.vy=key.Space||touch.j||pad.j||bot.j?11:7.5;p.sq=-.3;Snd.fx('stomp');pop(e.x,e.y+.6,e.z,0x7D5B4A,12,4)}else hurt()}}
+ wolves(dt);
  for(const b of W.B){const T=2.9,u=((W.t+b.ph)%T)/T,sx=b.x-b.s*(b.w/2+2.4),L=b.w+7,d=u*L;let y=b.y+.55;if(d>b.w+2.6)y-=((d-b.w-2.6)*1.1)**2;else if(d<2.4)y+=.7*(1-d/2.4);b.cx=sx+b.s*d;b.cy=y;if(W.st=='play'&&Math.hypot(p.x-b.cx,p.z-b.z)<.8&&Math.abs(p.y+.6-y)<1.05)hurt()}
  for(const q of burst.q)if(q.l>0){q.l-=dt;q.b-=9*dt;q.x+=q.a*dt;q.y+=q.b*dt;q.z+=q.c*dt}
  if(W.st=='down'){W.end-=dt;if(W.end<=0)respawn()}else if(W.st=='win'&&W.end<=0&&!W.fini){W.fini=1;finish(true)}}
@@ -106,6 +124,7 @@ function draw(dt){const p=W.pl,t=W.t,y=camT(v3);camP.lerp(v3,1-Math.exp(-6*dt));
  const hh=u.h.userData.hat.userData;hh.p.position.y=.5+Math.sin(ph*2)*.05*run+cl(-p.vy*.02,-.2,.25);
  let by=-99;for(const q of W.P)if(q.off<.4&&over(q,p.x,p.z)&&q.y<=p.y+.3)by=Math.max(by,q.y);blob.visible=by>-50;blob.position.set(p.x,by+.045,p.z);const bs=cl(1.15-(p.y-by)*.09,.45,1.15);blob.scale.setScalar(bs);
  for(const e of W.E){const m=e.m;if(e.dead){m.scale.y=Math.max(.12,1-e.dead*7);m.visible=e.dead<1.1;continue}m.position.set(e.x??0,(e.y??0)+Math.abs(Math.sin(t*9+e.off))*.05,e.z??0);const a=e.ax=='x'?e.dir*Math.PI/2:e.dir>0?0:Math.PI;m.rotation.y+=Math.atan2(Math.sin(a-m.rotation.y),Math.cos(a-m.rotation.y))*Math.min(1,dt*9);m.userData.L.forEach((l,i)=>l.rotation.x=Math.sin(t*11+(i==0||i==3?0:Math.PI))*.55)}
+ for(const e of W.L){const m=e.m,u=m.userData;if(e.dead){m.scale.y=Math.max(.12,1-e.dead*7);m.visible=e.dead<1.1;continue}const s=Math.hypot(e.vx,e.vz),a=(e.ph=(e.ph||0)+dt*s*1.9);m.position.set(e.x,e.y,e.z);m.rotation.y=e.face;const sit=!e.run;u.b.rotation.x=sit?-.42:e.g?Math.sin(a)*.09:-.18;u.b.position.y=sit?-.1:e.g?Math.abs(Math.sin(a))*.08*Math.min(1,s/4):0;u.h.rotation.x=e.cd>0&&e.run?-.9:sit?.4:0;u.t.rotation.x=sit?.5:-.25;u.L.forEach((l,i)=>l.rotation.x=sit?(i%2?.42:1.1):e.g?Math.sin(a+(i%2?0:2.4)+(i>1?.5:0))*.85*Math.min(1,s/4):i%2?-1:1)}
  for(const b of W.B){b.m.position.set(b.cx??b.x,b.cy??-50,b.z);b.g.rotation.x=0}
  for(const d of W.D){const j=d.f?Math.abs(Math.sin(t*9))*.5:Math.abs(Math.sin(t*3))*.05;d.m.position.y=d.y+j;const a=Math.atan2(p.x-d.x,p.z-d.z);d.m.rotation.y+=Math.atan2(Math.sin(a-d.m.rotation.y),Math.cos(a-d.m.rotation.y))*Math.min(1,dt*6);d.m.userData.b.userData.t.rotation.z=Math.sin(t*(d.f?22:10))*.35}
  for(const k of W.K){k.m.visible=k.cd<=0;k.m.rotation.y=t*1.6;k.m.position.y=k.y+.35+Math.sin(t*2.5)*.12}

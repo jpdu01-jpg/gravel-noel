@@ -25,6 +25,7 @@ const Snd=(()=>{let ac,mg,sg,mv=1,timer=0,step=0,next=0,cfg=null,noise;
   if(k=='gift'){const f=880*2**(Math.min(v,12)/12);o(f,.16,.12);o(f*1.5,.28,.12,'sine',0,.07)}
   if(k=='hit'){o(420,.4,.2,'sawtooth',90);nz(t,.2,.2,700,.7,sg)}if(k=='stomp'){o(500,.16,.2,'square',120);nz(t,.1,.2,300,.7,sg)}
   if(k=='cp')[523,659,784,1047].forEach((f,i)=>o(f,.3,.12,'sine',0,i*.08));if(k=='life')[659,784,988,1319].forEach((f,i)=>o(f,.25,.12,'triangle',0,i*.07));
+  if(k=='howl')for(const[f,q]of[[392,0],[494,.28]]){o(f*.75,.45,.13,'triangle',f*1.5,q);o(f*1.5,1.1,.13,'triangle',f*1.05,q+.4);o(f*3,.9,.03,'sine',f*2.1,q+.4)}
   if(k=='bell')for(const q of[0,.14]){o(2093,.4,.1,'sine',0,q);o(2637,.35,.07,'sine',0,q)}
   if(k=='bark')for(const q of[0,.2]){o(v?760:520,.11,.24,'sawtooth',v?380:240,q);nz(t+q,.09,.18,v?1500:1000,1.2,sg)}
   if(k=='win')[523,523,523,659,784,784,1047].forEach((f,i)=>{o(f,.35,.15,'triangle',0,[0,.13,.26,.39,.58,.76,.94][i]);o(f/2,.35,.1,'square',0,[0,.13,.26,.39,.58,.76,.94][i])});if(k=='over')[392,349,311,262].forEach((f,i)=>o(f,.4,.15,'triangle',0,i*.24));if(k=='crack')nz(t,.25,.16,900,.6,sg)}}})();

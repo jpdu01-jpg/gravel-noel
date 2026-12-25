@@ -1,11 +1,13 @@
 /* Niveaux : chaque plateforme est placée devant la précédente (gap = vide entre les bords). */
-function buildLevel(n){const P=[],G=[],E=[],B=[],D=[],K=[],CP=[];let c={x:0,y:0,z:0,w:8,d:8},fin=null;
- const add=(x,y,z,w,d,o)=>{const p={x,y,z,w,d,t:o.t||'snow',mv:o.mv,main:!o.side};P.push(p);p.i=P.length-1;
+function buildLevel(n){const P=[],G=[],E=[],B=[],D=[],K=[],CP=[],L=[];let c={x:0,y:0,z:0,w:8,d:8},fin=null;
+ const add=(x,y,z,w,d,o)=>{const p={x,y,z,w,d,t:o.t||'snow',mv:o.mv,main:!o.side,wz:o.wz||0};P.push(p);p.i=P.length-1;
   if(o.g=='row'){const k=Math.max(2,Math.round(d/2));for(let i=0;i<k;i++)G.push([x,y+.8,z+d/2-(i+.5)*d/k,p])}
   if(o.g=='ring')for(let i=0;i<6;i++)G.push([x+Math.cos(i*1.047)*w*.3,y+.8,z+Math.sin(i*1.047)*d*.3,p]);
   if(o.g=='one')G.push([x,y+.8,z,p]);
   if(o.cp)CP.push({x,y,z,p});if(o.dog)D.push({x,y,z,k:o.dog,p});if(o.bike)K.push([x,y+.2,z+d*.3]);
   (o.e||[]).forEach(q=>E.push({p,ax:q[0],off:q[1]||0,a:(q[0]=='x'?w:d)/2-1.1,sp:q[2]||2}));
+  /* loups : [décalage x, décalage z (fraction), 1 s'il attend de face] */
+  (o.wolves||[]).forEach(q=>L.push({p,hx:x+q[0],hy:y,hz:z+q[1]*d,wz:o.wz,front:q[2]||0}));
   (o.balls||[]).forEach((oz,i)=>B.push({p,z:z+oz*d,x,w,y,ph:i*1.1,s:i%2?-1:1}));return p};
  const go=(gap,w,d,o={})=>{const x=c.x+(o.x||0),y=c.y+(o.y||0),z=c.z-c.d/2-gap-d/2;
   if(o.arc)for(let i=0;i<3;i++)G.push([c.x+(x-c.x)*(i+1)/4,Math.max(c.y,y)+1.5+(i==1?.5:0),c.z-c.d/2-gap*(i+.5)/3,null]);
@@ -51,4 +53,13 @@ function buildLevel(n){const P=[],G=[],E=[],B=[],D=[],K=[],CP=[];let c={x:0,y:0,
   go(2,8,20,{g:'row',e:[['x',-7,3.4],['x',-2.5,3.6],['x',2.5,3.4]],balls:[.38,0]});go(2,6,6,{cp:1});side(1,2.6,3.4,3.4,{y:1,dog:'T',g:'ring'});
   go(2,4,18,{g:'row',bike:1});go(4.4,4.4,13,{x:1.5,y:.4,g:'row',arc:1});go(4.4,4.4,13,{t:'ice',x:-1.5,g:'row',arc:1});go(4.4,4.4,13,{x:1.5,y:-.5,g:'row',arc:1,balls:[0]});go(4.2,5,12,{x:-1,g:'row',arc:1});
   go(2,6,6,{cp:1});for(let i=0;i<5;i++)go(2.1,2.7,2.7,{t:'crumble',x:[1.7,-1.7,1.7,1.2,-1.7][i],y:.8,g:'one'});go(2,3.6,3.6,{mv:['y',1.8,4.4],y:1.2,g:'one'});go(1.8,4.6,4.6,{y:1,t:'tramp'});go(1.6,14,14,{y:3.6,fin:1,g:'ring'})}
- return{P,G,E,B,D,K,CP,fin}}
+ if(n==5){
+  go(2,5,5,{y:.4,g:'ring'});go(2,7,7,{cp:1});go(2,7,26,{g:'row',wz:1,wolves:[[2.5,.4]]});go(2.2,6,6,{cp:1,g:'ring'});side(1,2.4,3.5,3.5,{y:.8,dog:'T',g:'ring'});
+  go(2,7,14,{g:'row',wz:2,wolves:[[-2.6,.36],[2.6,.36]]});go(2.2,5,12,{x:1.4,g:'row',wz:2});go(2.2,5,12,{x:-1.4,y:.5,g:'row',wz:2});go(2.2,6,6,{cp:1});
+  go(2.2,3.4,3.4,{mv:['x',3.2,4],g:'one'});go(2.2,4.5,4.5,{t:'tramp'});go(1.6,6,6,{y:3.6,g:'ring',cp:1});
+  go(2,7,22,{t:'ice',g:'row',wz:3,wolves:[[-2.6,.4],[2.6,.4]]});go(2.2,5,12,{y:.5,g:'row',wz:3});go(2.2,6,6,{cp:1});side(-1,2.5,3.5,3.5,{y:.9,dog:'E',g:'ring'});
+  for(let i=0;i<4;i++)go(2,2.8,2.8,{t:'crumble',x:i%2?1.5:-1.5,y:.6,g:'one'});go(2,6,6,{cp:1});
+  go(2,11,18,{g:'row',wz:4,wolves:[[-3.5,-.3,1],[3.5,-.3,1]]});go(2.2,6,6,{cp:1,g:'ring'});go(2.2,3.6,3.6,{mv:['y',1.7,4.4],y:1,g:'one'});go(2.2,6,6,{y:1,cp:1});
+  go(2,5,20,{g:'row',bike:1,wz:5,wolves:[[-1.7,.42],[1.7,.42]]});go(4.2,5,15,{x:1.4,g:'row',arc:1,wz:5});go(4.2,5,15,{x:-1.4,g:'row',arc:1,wz:5});go(4,6,14,{g:'row',arc:1,wz:5,balls:[-.1]});
+  go(2.2,6,6,{cp:1});go(2,3.6,3.6,{mv:['y',1.7,4.4],y:1,g:'one'});go(2,14,14,{y:1.4,fin:1,g:'ring'})}
+ return{P,G,E,B,D,K,CP,L,fin}}
