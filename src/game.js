@@ -116,16 +116,24 @@ function hud(){$('gifts').textContent=W.got+' / '+W.G.length;$('lives').textCont
 let sayT;function say(s){$('say').textContent=s;$('say').className='on';clearTimeout(sayT);sayT=setTimeout(()=>$('say').className='',1700)}
 /* ----- écrans ----- */
 let mode='menu',cur=0,muted=false;
-function show(id){for(const s of['menu','pause','end','rank'])$(s).hidden=s!=id;$('hud').hidden=mode!='play';const b=id&&$(id).querySelector('button.main');if(b)b.focus()}
-function menu(){mode='menu';load(0);W.got=0;Snd.music(null);$('levels').innerHTML='';LV.forEach((l,i)=>{const b=document.createElement('button'),q=save.best[i];b.disabled=i>=save.open;b.innerHTML='<b>'+(i+1)+'. '+l.n+'</b><span>'+(b.disabled?'Termine le niveau '+i:q?q.g+' % des cadeaux, '+fmt(q.t):'À découvrir')+'</span>';b.onclick=()=>start(i);if(i==Math.min(save.open,3)-1)b.className='main';$('levels').append(b)});show('menu')}
-function start(i){if(isTouch())full(1);Snd.init();Snd.hold(false);cur=i;load(i);mode='play';show(null);document.activeElement.blur();Snd.music(LV[i].mu);say(LV[i].n)}
+/* une partie : 5 vies pour les trois niveaux, à la suite */
+const PAR=[120,150,180];let run={lives:5,done:[]};
+const recPts=r=>r.gifts*100+r.dogs*500+Math.max(0,Math.round(PAR[r.level]-r.time_ms/1000))*10,runPts=()=>run.done.reduce((s,r)=>s+recPts(r),0);
+const newRun=()=>{run={lives:5,done:[]};start(0)};
+function show(id){for(const s of['menu','pause','end','rank','cal'])$(s).hidden=s!=id;$('hud').hidden=mode!='play';const b=id&&$(id).querySelector('button.main');if(b)b.focus()}
+function menu(){mode='menu';load(0);W.got=0;Snd.music(null);$('top').textContent=save.top?'Ta meilleure partie : '+save.top.toLocaleString('fr-FR')+' points.':'';show('menu')}
+function start(i){if(isTouch())full(1);Snd.init();Snd.hold(false);cur=i;load(i);W.lives=run.lives;hud();mode='play';show(null);document.activeElement.blur();Snd.music(LV[i].mu);say(LV[i].n)}
 function pause(v){mode=v?'pause':'play';Snd.hold(v);show(v?'pause':null);if(!v){document.activeElement.blur();lastT=0}}
 function mute(){muted=!muted;Snd.mute(muted);$('mute').textContent=muted?'Remettre le son':'Couper le son'}
-function finish(ok){mode='end';const n=Object.keys(W.dogs).length,pc=Math.round(W.got/W.G.length*100);let r=null;if(ok){save.open=Math.max(save.open,Math.min(3,cur+2));const b=save.best[cur];if(!b||pc>b.g||pc==b.g&&W.time<b.t)save.best[cur]={g:pc,t:W.time};if(!bot.on)store()}else Snd.music(null);
- $('eT').textContent=ok?(cur==2?'Joyeux Noël !':'Niveau terminé'):'Plus de vies';$('eS').textContent=ok?(cur==2?'Tous les cadeaux sont en route. Bravo de la part de BikeXplore.':LV[cur].n):'Le père Noël a besoin d’un vin chaud.';
- $('eG').textContent=W.got+' / '+W.G.length;$('eC').textContent=n==2?'Tessie et Eliott':n==1?(W.dogs.T?'Tessie':'Eliott'):'Aucun';$('eM').textContent=fmt(W.time);$('eN').textContent=ok&&cur<2?'Niveau suivant':'Rejouer';$('eN').onclick=()=>start(ok&&cur<2?cur+1:cur);$('eR').hidden=!(ok&&cur<2);show('end');offer(ok)}
+function finish(ok){mode='end';if(!ok)Snd.music(null);run.lives=W.lives;const dogs=Object.keys(W.dogs).length,par=PAR[cur]*1000;let t=Math.round(W.time*1000);if(t==par)t++;
+ /* niveau non terminé : temps de référence, donc aucun bonus de temps */
+ run.done[cur]={level:cur,gifts:W.got,dogs,time_ms:ok?t:par,real:W.time};run.tot=run.tot||[];run.tot[cur]=W.G.length;
+ const over=!ok||cur==2,D=over?run.done:[run.done[cur]],sum=k=>D.reduce((s,r)=>s+r[k],0),p=runPts();
+ $('eT').textContent=!over?'Niveau terminé':ok?'Joyeux Noël !':W.lives>0?'Partie terminée':'Plus de vies';$('eS').textContent=!over?LV[cur].n:ok?'Tous les cadeaux sont en route. Bravo de la part de BikeXplore.':W.lives>0?'Partie arrêtée au niveau '+(cur+1)+'.':'Le père Noël a besoin d’un vin chaud. La partie s’arrête au niveau '+(cur+1)+'.';
+ $('eG').textContent=sum('gifts')+' / '+(over?run.tot.reduce((a,b)=>a+b,0):W.G.length);$('eC').textContent=over?sum('dogs')+' / '+run.done.length*2:dogs==2?'Tessie et Eliott':dogs==1?(W.dogs.T?'Tessie':'Eliott'):'Aucun';$('eM').textContent=fmt(sum('real'));$('eV').textContent=run.lives;$('eP').textContent=p.toLocaleString('fr-FR');
+ $('eN').textContent=over?'Nouvelle partie':'Niveau suivant';$('eN').onclick=over?newRun:()=>start(cur+1);$('eK').hidden=!(over&&hasAPI);$('eM2').hidden=!over;if(over&&!bot.on&&p>(save.top||0)){save.top=p;store()}show('end');offer(over&&!bot.on)}
 let lastT=0,acc=0;function frame(now){requestAnimationFrame(frame);if(window.__hold)return;const dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;if(!W)return;padPoll(dt);if(mode=='play'){acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120;if(mode!='play')break}}else if(mode=='menu'){W.t+=dt;W.P.forEach(q=>platMove(q,dt));W.yaw=Math.sin(W.t*.25)*.5}if(mode!='pause')draw(dt)}
-$('pR').onclick=()=>pause(0);$('pS').onclick=()=>{start(cur)};$('pM').onclick=$('eM2').onclick=()=>{Snd.hold(false);menu()};$('eR').onclick=()=>start(cur);$('mute').onclick=mute;for(const i of['fs1','fs2']){$(i).hidden=!fsOK;$(i).onclick=()=>full(!document.fullscreenElement)}$('pb').onclick=()=>mode=='play'&&pause(1);
+$('go').onclick=newRun;$('pR').onclick=()=>pause(0);$('pM').onclick=()=>{Snd.hold(false);finish(false)};$('eM2').onclick=()=>{Snd.hold(false);menu()};$('mute').onclick=mute;for(const i of['fs1','fs2']){$(i).hidden=!fsOK;$(i).onclick=()=>full(!document.fullscreenElement)}$('pb').onclick=()=>mode=='play'&&pause(1);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='play')pause(1)});
 /*SCORES*/
 (async()=>{await $('logo').decode().catch(()=>0);await document.fonts.load('900 40px NS').catch(()=>0);mkMoon();size();if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');menu();requestAnimationFrame(frame);window.ok=1})();

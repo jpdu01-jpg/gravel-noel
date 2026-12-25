@@ -6,6 +6,8 @@ Le jeu de plateforme 3D de Noël du club cyclo BikeXplore.
 
 Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangliers et retrouve Tessie et Eliott, cachés dans chacun des trois niveaux.
 
+Une partie commence au niveau 1 avec 5 vies pour les trois niveaux (une vie en plus tous les 25 cadeaux d'un niveau). Le nom est demandé à la fin, pour le classement.
+
 ## Commandes
 
 | Action | Clavier | Téléphone | Manette |
@@ -15,6 +17,8 @@ Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangli
 | Tourner la caméra | Glisser la souris | | Stick droit |
 | Pause | Échap | Bouton Pause | + ou Start |
 | Son | M | Menu Pause | Menu Pause |
+
+Si le père Noël bouge tout seul avec une manette : « Calibrer la manette », dans le menu ou la pause.
 
 ## Modifier le jeu
 
