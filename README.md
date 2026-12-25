@@ -4,9 +4,9 @@ Le jeu de plateforme 3D de Noël du club cyclo BikeXplore.
 
 **Jouer : https://jpdu01-jpg.github.io/gravel-noel/**
 
-Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangliers et retrouve Tessie et Eliott, cachés dans chacun des trois niveaux.
+Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangliers et retrouve Tessie et Eliott, cachés dans chacun des cinq niveaux.
 
-Une partie commence au niveau 1 avec 5 vies pour les trois niveaux (une vie en plus tous les 25 cadeaux d'un niveau). Le nom est demandé à la fin, pour le classement.
+Une partie commence au niveau 1 avec 5 vies pour les cinq niveaux (une vie en plus tous les 25 cadeaux d'un niveau). Le nom est demandé au début et le score s'enregistre tout seul à la fin.
 
 ## Commandes
 

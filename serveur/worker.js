@@ -3,7 +3,7 @@
    GET  /scores?level=all -> les 20 meilleurs, tous niveaux additionnés
    POST /scores           -> { player, name, level, gifts, dogs, time_ms }
    La base ne contient que le nom choisi, le score, la date et un numéro d'appareil aléatoire. */
-const LEVELS = [{ gifts: 87, par: 120 }, { gifts: 103, par: 150 }, { gifts: 117, par: 180 }];
+const LEVELS = [{ gifts: 87, par: 120 }, { gifts: 103, par: 150 }, { gifts: 117, par: 180 }, { gifts: 108, par: 200 }, { gifts: 121, par: 240 }];
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS scores (player TEXT NOT NULL, level INTEGER NOT NULL, name TEXT NOT NULL, points INTEGER NOT NULL, gifts INTEGER NOT NULL, dogs INTEGER NOT NULL, time_ms INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (player, level))',
   'CREATE INDEX IF NOT EXISTS top_scores ON scores (level, points DESC, time_ms)',
@@ -27,7 +27,7 @@ export default {
           return json({ scores: results });
         }
         const level = Number(url.searchParams.get('level'));
-        if (!whole(level, 0, 2)) return json({ error: 'Niveau inconnu' }, 400);
+        if (!whole(level, 0, 4)) return json({ error: 'Niveau inconnu' }, 400);
         const { results } = await env.DB.prepare('SELECT name, points, gifts, dogs, time_ms FROM scores WHERE level = ? ORDER BY points DESC, time_ms, updated LIMIT 20').bind(level).all();
         return json({ scores: results });
       }
@@ -37,7 +37,7 @@ export default {
       let b; try { b = JSON.parse(text); } catch { return json({ error: 'Envoi illisible' }, 400); }
       const name = cleanName(b?.name), l = LEVELS[b?.level];
       if (!name) return json({ error: 'Nom invalide' }, 400);
-      if (!whole(b.level, 0, 2) || !/^[0-9a-f-]{36}$/.test(b.player) || !whole(b.gifts, 0, l.gifts) || !whole(b.dogs, 0, 2) || !whole(b.time_ms, 15000, 3600000)) return json({ error: 'Score invalide' }, 400);
+      if (!whole(b.level, 0, 4) || !/^[0-9a-f-]{36}$/.test(b.player) || !whole(b.gifts, 0, l.gifts) || !whole(b.dogs, 0, 2) || !whole(b.time_ms, 15000, 3600000)) return json({ error: 'Score invalide' }, 400);
       const points = b.gifts * 100 + b.dogs * 500 + Math.max(0, Math.round(l.par - b.time_ms / 1000)) * 10, now = Date.now();
       const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores').first();
       if (n >= 20000) return json({ error: 'Classement complet' }, 507);
