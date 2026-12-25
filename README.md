@@ -8,13 +8,13 @@ Guide le père Noël jusqu'à l'arrivée, ramasse les cadeaux, évite les sangli
 
 ## Commandes
 
-| Action | Clavier | Téléphone |
-|---|---|---|
-| Courir | Flèches ou ZQSD | Joystick à gauche |
-| Sauter (appui long, saut plus haut) | Espace | Touche à droite |
-| Tourner la caméra | Glisser la souris | |
-| Pause | Échap | Bouton Pause |
-| Son | M | Menu Pause |
+| Action | Clavier | Téléphone | Manette |
+|---|---|---|---|
+| Courir | Flèches ou ZQSD | Joystick à gauche | Stick gauche ou croix |
+| Sauter (appui long, saut plus haut) | Espace | Touche à droite | A, B, X ou Y |
+| Tourner la caméra | Glisser la souris | | Stick droit |
+| Pause | Échap | Bouton Pause | + ou Start |
+| Son | M | Menu Pause | Menu Pause |
 
 ## Modifier le jeu
 
@@ -24,6 +24,8 @@ Le jeu tient dans `index.html`, généré à partir du dossier `src` :
 - `audio.js` : la musique et les bruitages
 - `models.js` : les personnages et les objets
 - `game.js` : le moteur, les commandes et les écrans
+- `pad.js` : la manette
+- `scores.js` : le classement en ligne
 - `test-robot.js` : un robot qui vérifie que les niveaux sont faisables (`runBot(0)` dans la console)
 
 Pour régénérer la page :
