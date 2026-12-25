@@ -1,5 +1,6 @@
 /* Scores de Gravel Noël : Worker Cloudflare + base D1 (liaison « DB »).
-   GET  /scores?level=0   -> les 20 meilleurs
+   GET  /scores?level=0   -> les 20 meilleurs du niveau
+   GET  /scores?level=all -> les 20 meilleurs, tous niveaux additionnés
    POST /scores           -> { player, name, level, gifts, dogs, time_ms }
    La base ne contient que le nom choisi, le score, la date et un numéro d'appareil aléatoire. */
 const LEVELS = [{ gifts: 87, par: 120 }, { gifts: 103, par: 150 }, { gifts: 117, par: 180 }];
@@ -21,6 +22,10 @@ export default {
     try {
       if (!ready) { for (const q of SCHEMA) await env.DB.prepare(q).run(); ready = true; }
       if (req.method === 'GET') {
+        if (url.searchParams.get('level') === 'all') {
+          const { results } = await env.DB.prepare('SELECT MAX(name) AS name, SUM(points) AS points, SUM(gifts) AS gifts, SUM(dogs) AS dogs, SUM(time_ms) AS time_ms, COUNT(*) AS levels FROM scores GROUP BY player ORDER BY 2 DESC, 5, MAX(updated) LIMIT 20').all();
+          return json({ scores: results });
+        }
         const level = Number(url.searchParams.get('level'));
         if (!whole(level, 0, 2)) return json({ error: 'Niveau inconnu' }, 400);
         const { results } = await env.DB.prepare('SELECT name, points, gifts, dogs, time_ms FROM scores WHERE level = ? ORDER BY points DESC, time_ms, updated LIMIT 20').bind(level).all();
