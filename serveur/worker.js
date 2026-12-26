@@ -1,13 +1,15 @@
-/* Scores de Gravel Noël et de Tessie : Worker Cloudflare + base D1 (liaison « DB »).
+/* Scores de Gravel Noël, de Tessie et de Neo : Worker Cloudflare + base D1 (liaison « DB »).
    GET  /scores?level=0   -> les 20 meilleurs du niveau
    GET  /scores?level=all -> les 20 meilleurs, tous niveaux additionnés
    POST /scores           -> { player, name, level, gifts, dogs, time_ms }
    Mêmes adresses sous /tessie/scores, avec en plus « eaten » (sangliers mangés) et une table à part.
+   /neo/scores : même jeu que Tessie, avec Neo et Mokka, et sa propre table.
    La base ne contient que le nom choisi, le score, la date et un numéro d'appareil aléatoire. */
 const GAMES = {
   '/scores': { t: 'scores', levels: [{ gifts: 87, par: 120 }, { gifts: 103, par: 150 }, { gifts: 117, par: 180 }, { gifts: 108, par: 200 }, { gifts: 121, par: 240 }, { gifts: 149, par: 240 }] },
   '/tessie/scores': { t: 'tessie_scores', levels: [{ gifts: 71, par: 120, eaten: 4 }, { gifts: 102, par: 150, eaten: 6 }, { gifts: 102, par: 180, eaten: 5 }, { gifts: 122, par: 200, eaten: 3 }, { gifts: 126, par: 240, eaten: 8 }, { gifts: 120, par: 270, eaten: 8 }, { gifts: 136, par: 300, eaten: 10 }, { gifts: 150, par: 330, eaten: 7 }] },
 };
+GAMES['/neo/scores'] = { t: 'neo_scores', levels: GAMES['/tessie/scores'].levels };
 const schema = t => [
   `CREATE TABLE IF NOT EXISTS ${t} (player TEXT NOT NULL, level INTEGER NOT NULL, name TEXT NOT NULL, points INTEGER NOT NULL, gifts INTEGER NOT NULL, dogs INTEGER NOT NULL, time_ms INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (player, level))`,
   `CREATE INDEX IF NOT EXISTS top_${t} ON ${t} (level, points DESC, time_ms)`,
